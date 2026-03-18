@@ -1,0 +1,824 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:media="using:Avalonia.Media"
+             x:Class="CoastalCommandCenter.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <!-- ═══ Base backgrounds (darkest → lightest) ═══ -->
+        <media:SolidColorBrush x:Key="BrushBackgroundBase" Color="#000000" />
+        <media:SolidColorBrush x:Key="BrushBackgroundChrome" Color="#0a0a0a" />
+        <media:SolidColorBrush x:Key="BrushBackgroundElevated" Color="#050505" />
+        <media:SolidColorBrush x:Key="BrushCardBackground" Color="#070707" />
+        <media:SolidColorBrush x:Key="BrushGroupHeaderBackground" Color="#0d1117" />
+        <media:SolidColorBrush x:Key="BrushGroupHeaderHover" Color="#161B22" />
+        <media:SolidColorBrush x:Key="BrushGroupHeaderPressed" Color="#1c2330" />
+
+        <!-- ═══ Accent palette ═══ -->
+        <media:SolidColorBrush x:Key="BrushAccentPrimary" Color="#4a90e2" />
+        <media:SolidColorBrush x:Key="BrushAccentSecondary" Color="#2a5298" />
+        <media:SolidColorBrush x:Key="BrushAccentBright" Color="#7fb3ff" />
+
+        <!-- ═══ Border hierarchy (subtle → medium) ═══ -->
+        <media:SolidColorBrush x:Key="BrushBorderSubtle" Color="#1a1a1a" />
+        <media:SolidColorBrush x:Key="BrushBorderMedium" Color="#1e2d4a" />
+        <media:SolidColorBrush x:Key="BrushMenuBarBackground" Color="#0d1117" />
+        <media:SolidColorBrush x:Key="BrushSplitterLine" Color="#1a2744" />
+
+        <!-- ═══ Danger palette ═══ -->
+        <media:SolidColorBrush x:Key="BrushDangerPrimary" Color="#ff4444" />
+        <media:SolidColorBrush x:Key="BrushDangerSecondary" Color="#d32f2f" />
+        <media:SolidColorBrush x:Key="BrushDangerMuted" Color="#ff6666" />
+
+        <!-- ═══ Text ═══ -->
+        <media:SolidColorBrush x:Key="BrushTextWhite" Color="#ffffff" />
+        <media:SolidColorBrush x:Key="BrushTextSubtle" Color="#d6d6d6" />
+        <media:SolidColorBrush x:Key="BrushTextInput" Color="#d9e7fb" />
+        <media:SolidColorBrush x:Key="BrushTextInputBright" Color="#dce9fb" />
+
+        <!-- ═══ Interactive button backgrounds ═══ -->
+        <media:SolidColorBrush x:Key="BrushCmdButtonBackground" Color="#0a1628" />
+        <media:SolidColorBrush x:Key="BrushCmdButtonHover" Color="#1a2744" />
+        <media:SolidColorBrush x:Key="BrushLiveButtonBackground" Color="#1a0a0a" />
+        <media:SolidColorBrush x:Key="BrushLiveButtonHover" Color="#3b1111" />
+        <media:SolidColorBrush x:Key="BrushCloseButtonHover" Color="#2b1010" />
+        <media:SolidColorBrush x:Key="BrushSelectedCardBackground" Color="#122238" />
+        <media:SolidColorBrush x:Key="BrushLiveFeedOptionBackground" Color="#0c1420" />
+
+        <!-- ═══ Feed selector row ═══ -->
+        <media:SolidColorBrush x:Key="BrushFeedRowBackground" Color="#0A111C" />
+        <media:SolidColorBrush x:Key="BrushFeedRowBorder" Color="#2B3E53" />
+        <media:SolidColorBrush x:Key="BrushFeedRowHover" Color="#132033" />
+        <media:SolidColorBrush x:Key="BrushFeedRowBorderHover" Color="#456585" />
+        <media:SolidColorBrush x:Key="BrushFeedRowChecked" Color="#17304A" />
+        <media:SolidColorBrush x:Key="BrushFeedRowPressed" Color="#1C3A58" />
+
+        <!-- ═══ Feed selector checkbox ═══ -->
+        <media:SolidColorBrush x:Key="BrushFeedCheckBackground" Color="#0E1621" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckBorder" Color="#8FA3B7" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckBorderHover" Color="#B9CBDD" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckBackgroundPressed" Color="#111D2C" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckBorderPressed" Color="#A1B5C9" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckBackgroundChecked" Color="#245E93" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckBorderChecked" Color="#8CC0ED" />
+        <media:SolidColorBrush x:Key="BrushFeedCheckStroke" Color="#EAF2FB" />
+
+        <!-- ═══ Feed selector pill ═══ -->
+        <media:SolidColorBrush x:Key="BrushFeedPillBackground" Color="#0f1d31" />
+        <media:SolidColorBrush x:Key="BrushFeedPillBorder" Color="#335577" />
+        <media:SolidColorBrush x:Key="BrushFeedPillText" Color="#9abde5" />
+        <media:SolidColorBrush x:Key="BrushFeedPillBackgroundChecked" Color="#21466f" />
+        <media:SolidColorBrush x:Key="BrushFeedPillBorderChecked" Color="#6ba6e8" />
+        <media:SolidColorBrush x:Key="BrushFeedPillTextChecked" Color="#e7f2ff" />
+
+        <!-- ═══ Glow effects ═══ -->
+        <media:DropShadowEffect x:Key="GlowBlueStrong"
+                                Color="#AA4A90E2"
+                                BlurRadius="8"
+                                OffsetX="0"
+                                OffsetY="0"
+                                Opacity="0.95" />
+        <media:DropShadowEffect x:Key="GlowBlueSoft"
+                                Color="#8C4A90E2"
+                                BlurRadius="5"
+                                OffsetX="0"
+                                OffsetY="0"
+                                Opacity="0.75" />
+        <media:DropShadowEffect x:Key="GlowRedSoft"
+                                Color="#99FF4444"
+                                BlurRadius="4"
+                                OffsetX="0"
+                                OffsetY="0"
+                                Opacity="0.55" />
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundBase}"/>
+            <Setter Property="FontFamily" Value="Rajdhani, Inter, Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+        </Style>
+
+        <Style Selector="Window.fullscreen-mode Grid.main-shell">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <Style Selector="Window.fullscreen-mode Grid.content-shell">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundBase}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.menu-bar">
+            <Setter Property="Background" Value="{StaticResource BrushMenuBarBackground}"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <Style Selector="TextBlock.menu-title">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="Rajdhani, Inter"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueStrong}"/>
+        </Style>
+
+        <Style Selector="TextBlock.status-label">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+
+        <Style Selector="TextBlock.status-value">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueSoft}"/>
+        </Style>
+
+        <Style Selector="TextBlock.status-value.live">
+            <Setter Property="Foreground" Value="{StaticResource BrushDangerPrimary}"/>
+            <Setter Property="Effect" Value="{StaticResource GlowRedSoft}"/>
+        </Style>
+
+        <Style Selector="Border.panel-header">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundChrome}"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <Style Selector="TextBlock.panel-header-text">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueSoft}"/>
+        </Style>
+
+        <Style Selector="Button.cmd-btn">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style Selector="Button.cmd-btn:pointerover">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonHover}"/>
+        </Style>
+
+        <Style Selector="Button.cmd-btn.active">
+            <Setter Property="Background" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextWhite}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentPrimary}"/>
+        </Style>
+
+        <Style Selector="Button.state-tab">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="MinWidth" Value="0"/>
+        </Style>
+
+        <Style Selector="Button.state-tab:pointerover">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonHover}"/>
+        </Style>
+
+        <Style Selector="Button.state-tab.active">
+            <Setter Property="Background" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextWhite}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentPrimary}"/>
+        </Style>
+
+        <Style Selector="Button.live-btn">
+            <Setter Property="Background" Value="{StaticResource BrushLiveButtonBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushDangerPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushDangerSecondary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style Selector="Button.live-btn:pointerover">
+            <Setter Property="Background" Value="{StaticResource BrushLiveButtonHover}"/>
+        </Style>
+
+        <Style Selector="Button.live-btn.active">
+            <Setter Property="Background" Value="{StaticResource BrushDangerSecondary}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextWhite}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushDangerPrimary}"/>
+        </Style>
+
+        <Style Selector="Border.left-panel">
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.right-panel">
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.center-panel">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+
+        <Style Selector="GridSplitter">
+            <Setter Property="Background" Value="{StaticResource BrushBorderSubtle}"/>
+        </Style>
+
+        <Style Selector="ListBox.camera-list">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundBase}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <!-- Inner list inside a group — no extra padding, no background -->
+        <Style Selector="ListBox.cam-group-list">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+
+        <!-- Group header button -->
+        <Style Selector="Button.cam-group-header">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.cam-group-header:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderHover}"/>
+        </Style>
+        <Style Selector="Button.cam-group-header:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderPressed}"/>
+        </Style>
+
+        <!-- Group key label -->
+        <Style Selector="TextBlock.cam-group-label">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Expand/collapse chevron -->
+        <Style Selector="TextBlock.cam-group-chevron">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="ListBoxItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter Border.camera-card">
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="Background" Value="{StaticResource BrushSelectedCardBackground}"/>
+        </Style>
+
+        <Style Selector="Border.camera-card">
+            <Setter Property="Background" Value="{StaticResource BrushCardBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8"/>
+        </Style>
+
+        <Style Selector="TextBlock.camera-name">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueSoft}"/>
+        </Style>
+
+        <Style Selector="TextBlock.camera-meta">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+        </Style>
+
+        <Style Selector="Border.live-badge">
+            <Setter Property="Background" Value="{StaticResource BrushDangerSecondary}"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Style.Animations>
+                <Animation Duration="0:0:1" IterationCount="INFINITE">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1.0"/></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.3"/></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1.0"/></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="Border.live-badge TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextWhite}"/>
+            <Setter Property="FontSize" Value="8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style Selector="Border.camera-overlay">
+            <!-- Start at the same size as the minimum resize constraints. -->
+            <Setter Property="Width" Value="280"/>
+            <Setter Property="Height" Value="180"/>
+            <Setter Property="MinWidth" Value="280"/>
+            <Setter Property="MinHeight" Value="180"/>
+            <!-- Keep the traffic camera overlay in the lower-left area of the map. -->
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="16"/>
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundChrome}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="ZIndex" Value="600"/>
+        </Style>
+
+        <Style Selector="Border.camera-overlay.live-active">
+            <Setter Property="BorderBrush" Value="{StaticResource BrushDangerSecondary}"/>
+        </Style>
+
+        <Style Selector="Border.camera-view-header">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundChrome}"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <Style Selector="Button.window-close-btn">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushDangerSecondary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushDangerPrimary}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style Selector="Button.window-close-btn:pointerover">
+            <Setter Property="Background" Value="{StaticResource BrushCloseButtonHover}"/>
+        </Style>
+
+        <Style Selector="TextBlock.camera-loading">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+
+        <Style Selector="Border.camera-info">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="BorderThickness" Value="1,0,0,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundElevated}"/>
+        </Style>
+
+        <Style Selector="Border.bottom-panel">
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundElevated}"/>
+            <Setter Property="Height" Value="140"/>
+        </Style>
+
+        <Style Selector="Border.right-panel-header">
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style Selector="Border.camera-selector-panel">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundElevated}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="ClipToBounds" Value="True"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="MaxHeight" Value="0"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="MaxHeight" Duration="0:0:0.18"/>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.12"/>
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <Style Selector="Border.camera-selector-panel.open">
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,4"/>
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="MaxHeight" Value="190"/>
+            <Setter Property="IsHitTestVisible" Value="True"/>
+        </Style>
+
+        <Style Selector="Border.camera-selector-panel-header">
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundChrome}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <Style Selector="Border.live-feed-option">
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="Background" Value="{StaticResource BrushLiveFeedOptionBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style Selector="TextBlock.county-header">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentBright}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+
+        <Style Selector="TextBlock.feed-warning">
+            <Setter Property="Foreground" Value="{StaticResource BrushDangerMuted}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+
+        <!-- Right-panel feed selector rows: dark WinForms-like list items -->
+        <Style Selector="CheckBox.feed-selector-option">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FontFamily" Value="Segoe UI, IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextInput}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="2,2"/>
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="RowBorder"
+                            Background="{StaticResource BrushFeedRowBackground}"
+                            BorderBrush="{StaticResource BrushFeedRowBorder}"
+                            BorderThickness="1"
+                            CornerRadius="2"
+                            Padding="8,5">
+                        <Grid ColumnDefinitions="16,*">
+                            <Border Name="WinFormsBox"
+                                    Width="13"
+                                    Height="13"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Background="{StaticResource BrushFeedCheckBackground}"
+                                    BorderBrush="{StaticResource BrushFeedCheckBorder}"
+                                    BorderThickness="1" />
+                            <Path Name="WinFormsCheck"
+                                  Grid.Column="0"
+                                  HorizontalAlignment="Left"
+                                  VerticalAlignment="Center"
+                                  Margin="1,0,0,0"
+                                  Data="M 2 7 L 5 10 L 11 3"
+                                  Stroke="{StaticResource BrushFeedCheckStroke}"
+                                  StrokeThickness="2"
+                                  IsVisible="False" />
+                            <ContentPresenter Grid.Column="1"
+                                              Margin="6,0,0,0"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option /template/ Border#RowBorder">
+            <Setter Property="Background" Value="{StaticResource BrushFeedRowBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedRowBorder}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:pointerover /template/ Border#RowBorder">
+            <Setter Property="Background" Value="{StaticResource BrushFeedRowHover}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedRowBorderHover}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:checked /template/ Border#RowBorder">
+            <Setter Property="Background" Value="{StaticResource BrushFeedRowChecked}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentPrimary}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:pressed /template/ Border#RowBorder">
+            <Setter Property="Background" Value="{StaticResource BrushFeedRowPressed}"/>
+        </Style>
+
+        <Style Selector="TextBlock.feed-selector-name">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextInputBright}"/>
+            <Setter Property="FontFamily" Value="Segoe UI, IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style Selector="Border.feed-selector-type-pill">
+            <Setter Property="Background" Value="{StaticResource BrushFeedPillBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedPillBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="5,1"/>
+        </Style>
+
+        <Style Selector="TextBlock.feed-selector-type">
+            <Setter Property="Foreground" Value="{StaticResource BrushFeedPillText}"/>
+            <Setter Property="FontFamily" Value="Segoe UI, IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option /template/ Border#WinFormsBox">
+            <Setter Property="Background" Value="{StaticResource BrushFeedCheckBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedCheckBorder}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:pointerover /template/ Border#WinFormsBox">
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedCheckBorderHover}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:pressed /template/ Border#WinFormsBox">
+            <Setter Property="Background" Value="{StaticResource BrushFeedCheckBackgroundPressed}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedCheckBorderPressed}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:checked /template/ Border#WinFormsBox">
+            <Setter Property="Background" Value="{StaticResource BrushFeedCheckBackgroundChecked}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedCheckBorderChecked}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:checked /template/ Path#WinFormsCheck">
+            <Setter Property="IsVisible" Value="True"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:checked Border.feed-selector-type-pill">
+            <Setter Property="Background" Value="{StaticResource BrushFeedPillBackgroundChecked}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushFeedPillBorderChecked}"/>
+        </Style>
+
+        <Style Selector="CheckBox.feed-selector-option:checked TextBlock.feed-selector-type">
+            <Setter Property="Foreground" Value="{StaticResource BrushFeedPillTextChecked}"/>
+        </Style>
+
+        <Style Selector="Border.stream-card">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundBase}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style Selector="Border.stream-card-header">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundChrome}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="6,4"/>
+        </Style>
+
+        <Style Selector="Border.stream-card-header TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <Style Selector="TextBlock.stream-card-title">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <Style Selector="TextBlock.stream-card-muted">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextSubtle}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style Selector="TextBlock.stream-error">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextWhite}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="10"/>
+        </Style>
+
+        <Style Selector="TextBlock.stream-placeholder">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+        </Style>
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+        </Style>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             COMMAND CENTER VIEW STYLES
+             ═══════════════════════════════════════════════════════════════ -->
+
+        <!-- Left control pane -->
+        <Style Selector="Border.cc-left-pane">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundBase}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        </Style>
+
+        <!-- Collapsible section headers (Google Earth Pro style) -->
+        <Style Selector="Button.cc-section-header">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.cc-section-header:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderHover}"/>
+        </Style>
+        <Style Selector="Button.cc-section-header:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderPressed}"/>
+        </Style>
+
+        <Style Selector="TextBlock.cc-section-label">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueSoft}"/>
+        </Style>
+
+        <!-- Search input -->
+        <Style Selector="TextBox.cc-search-input">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundElevated}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Watermark" Value="Search..."/>
+        </Style>
+
+        <!-- Layer checkboxes -->
+        <Style Selector="CheckBox.cc-layer-check">
+            <Setter Property="Foreground" Value="{StaticResource BrushTextInput}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Margin" Value="0,1"/>
+        </Style>
+
+        <!-- Saved view buttons -->
+        <Style Selector="Button.cc-saved-view-btn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.cc-saved-view-btn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource BrushGroupHeaderHover}"/>
+        </Style>
+        <Style Selector="TextBlock.cc-saved-view-marker">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.cc-saved-view-name">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Floating geo toolbar -->
+        <Style Selector="Border.cc-geo-toolbar">
+            <Setter Property="Background" Value="#CC0d1117"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="ZIndex" Value="500"/>
+        </Style>
+        <Style Selector="Button.cc-geo-btn">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.cc-geo-btn:pointerover">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonHover}"/>
+        </Style>
+
+        <!-- Floating live feeds panel -->
+        <Style Selector="Border.cc-feeds-floating">
+            <Setter Property="Background" Value="#F00d1117"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ZIndex" Value="400"/>
+        </Style>
+
+        <!-- Feeds panel header (shared floating/docked) -->
+        <Style Selector="Border.cc-feeds-header">
+            <Setter Property="Background" Value="{StaticResource BrushBackgroundChrome}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        </Style>
+
+        <!-- Live feeds toggle button (top bar) -->
+        <Style Selector="Button.cc-live-feeds-btn">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentBright}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueSoft}"/>
+        </Style>
+        <Style Selector="Button.cc-live-feeds-btn:pointerover">
+            <Setter Property="Background" Value="{StaticResource BrushCmdButtonHover}"/>
+        </Style>
+        <Style Selector="Button.cc-live-feeds-btn.active">
+            <Setter Property="Background" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="Foreground" Value="{StaticResource BrushTextWhite}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushAccentBright}"/>
+            <Setter Property="Effect" Value="{StaticResource GlowBlueStrong}"/>
+        </Style>
+
+        <!-- Bottom status bar -->
+        <Style Selector="Border.cc-status-bar">
+            <Setter Property="Background" Value="{StaticResource BrushMenuBarBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        </Style>
+        <Style Selector="TextBlock.cc-status-label">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentSecondary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+        <Style Selector="TextBlock.cc-status-val">
+            <Setter Property="Foreground" Value="{StaticResource BrushAccentPrimary}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+        <Style Selector="TextBlock.cc-status-sep">
+            <Setter Property="Foreground" Value="{StaticResource BrushBorderMedium}"/>
+            <Setter Property="FontFamily" Value="IBM Plex Mono, Inter"/>
+            <Setter Property="FontSize" Value="10"/>
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,320 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CoastalCommandCenter.ViewModels"
+        xmlns:models="using:CoastalCommandCenter.Models"
+        xmlns:views="using:CoastalCommandCenter.Views"
+        x:Class="CoastalCommandCenter.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="WorldView"
+        Width="1400"
+        Height="900"
+        MinWidth="1000"
+        MinHeight="600"
+        Classes.fullscreen-mode="{Binding IsFullscreenMode}"
+        Opened="OnOpened">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="F11" Command="{Binding ToggleFullscreenCommand}" />
+    <KeyBinding Gesture="Escape" Command="{Binding ExitFullscreenCommand}" />
+  </Window.KeyBindings>
+
+  <Window.Resources>
+    <DataTemplate x:Key="CameraCardTemplate" x:DataType="models:CameraItem">
+      <Border Classes="camera-card" Classes.live-card="{Binding IsLive}">
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="camera-name" Text="{Binding Name}" />
+            <Border Classes="live-badge" IsVisible="{Binding IsLive}">
+              <TextBlock Text="● LIVE" />
+            </Border>
+          </StackPanel>
+          <TextBlock Classes="camera-meta" Text="{Binding Location}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CameraGroupTemplate" x:DataType="vm:CameraGroupViewModel">
+      <StackPanel>
+        <Button Classes="cam-group-header"
+                Command="{Binding ToggleExpandedCommand}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Classes="cam-group-label"
+                       Text="{Binding GroupKey}" />
+            <TextBlock Grid.Column="1"
+                       Classes="cam-group-chevron"
+                       Text="{Binding IsExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+          </Grid>
+        </Button>
+
+        <ListBox IsVisible="{Binding IsExpanded}"
+                 Classes="camera-list cam-group-list"
+                 ItemsSource="{Binding Cameras}"
+                 ItemTemplate="{StaticResource CameraCardTemplate}"
+                 SelectionChanged="LeftCameraList_OnSelectionChanged" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FeedCityGroupTemplate" x:DataType="vm:LiveFeedCityGroupViewModel">
+      <StackPanel>
+        <Button Classes="cam-group-header"
+                Command="{Binding ToggleExpandedCommand}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Classes="cam-group-label"
+                       Text="{Binding City}" />
+            <TextBlock Grid.Column="1"
+                       Classes="cam-group-chevron"
+                       Text="{Binding IsExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+          </Grid>
+        </Button>
+        <ItemsControl IsVisible="{Binding IsExpanded}"
+                      ItemsSource="{Binding Feeds}"
+                      ItemTemplate="{StaticResource FeedSelectorItemTemplate}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FeedSelectorItemTemplate" x:DataType="vm:LiveFeedSelectorItem">
+      <CheckBox Classes="feed-selector-option"
+                IsChecked="{Binding IsSelected}">
+        <Grid ColumnDefinitions="*,Auto"
+              VerticalAlignment="Center">
+          <TextBlock Grid.Column="0"
+                     Classes="feed-selector-name"
+                     Text="{Binding Feed.Name}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Border Grid.Column="1"
+                  Classes="feed-selector-type-pill"
+                  Margin="6,0,0,0"
+                  VerticalAlignment="Center">
+            <TextBlock Classes="feed-selector-type"
+                       Text="{Binding FeedTypeLabel}"
+                       VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+      </CheckBox>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid RowDefinitions="Auto,*" Classes="main-shell">
+    <Border Grid.Row="0" Classes="menu-bar fullscreen-hide">
+      <Grid ColumnDefinitions="Auto,Auto,*">
+        <TextBlock Grid.Column="0" Classes="menu-title" Text="WORLDVIEW" />
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <Button Classes="cmd-btn"
+                  Content="CAPTURE"
+                  HotKey="Ctrl+Shift+S"
+                  Click="CaptureButton_OnClick" />
+          <Button Classes="cmd-btn"
+                  Content="ALPR READERS"
+                  Command="{Binding ToggleAlprLayerCommand}"
+                  Classes.active="{Binding IsAlprEnabled}" />
+          <Button Classes="cmd-btn"
+                  Content="NORD THEME"
+                  Command="{Binding ToggleThemeCommand}"
+                  Classes.active="{Binding IsNordTheme}" />
+          <Button Classes="cmd-btn"
+                  Content="POLICE RADIO"
+                  Command="{Binding ToggleRadioPanelCommand}"
+                  Classes.active="{Binding IsRadioPanelOpen}" />
+          <Button Classes="cc-live-feeds-btn"
+                  Content="COMMAND CENTER"
+                  Command="{Binding ToggleViewCommand}"
+                  Classes.active="{Binding IsCommandCenterView}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Spacing="16">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="status-label" Text="TIME:" />
+            <TextBlock Classes="status-value" Text="{Binding CurrentTime}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="status-label" Text="CAMS:" />
+            <TextBlock Classes="status-value" Text="{Binding CameraCount}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="status-label" Text="LIVE:" />
+            <TextBlock Classes="status-value live" Text="{Binding HlsCount}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Classes="status-label" Text="REFRESH:" />
+            <TextBlock Classes="status-value" Text="{Binding RefreshTimerText}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Command Center view (second tab, toggled by COMMAND CENTER button) -->
+    <Border Grid.Row="1" x:Name="CommandCenterHost"
+            IsVisible="{Binding IsCommandCenterView}" />
+
+    <Grid Grid.Row="1" ColumnDefinitions="300,8,*,8,420" Classes="content-shell"
+          IsVisible="{Binding !IsCommandCenterView}"
+          UseLayoutRounding="True">
+      <Border Grid.Column="0" Classes="left-panel panel">
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="0" Classes="panel-header fullscreen-hide">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Classes="panel-header-text" Text="{Binding PanelTitle}" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
+                <Button Classes="cmd-btn"
+                        Content="{Binding CycleButtonText}"
+                        Command="{Binding ToggleCycleCommand}"
+                        Classes.active="{Binding IsCycleActive}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Grouped camera list — groups come from LeftPanelGroups, rebuilt on mode switch -->
+          <ScrollViewer Grid.Row="1"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto"
+                        Margin="4,0">
+            <ItemsControl ItemsSource="{Binding LeftPanelGroups}"
+                          ItemTemplate="{StaticResource CameraGroupTemplate}"
+                          Margin="0,0,14,0"
+                          Padding="0,4,0,8">
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="1"
+                    Width="8"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    ResizeDirection="Columns"
+                    ShowsPreview="False"
+                    Cursor="SizeWestEast"
+                    UseLayoutRounding="True" />
+
+      <Border Grid.Column="2" Classes="center-panel panel">
+        <Grid RowDefinitions="*,Auto">
+          <Grid Grid.Row="0" x:Name="MapContainer">
+            <Grid x:Name="MapHost" />
+
+            <Border Classes="camera-overlay"
+                    IsVisible="{Binding IsSnapshotOverlayVisible}">
+              <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Classes="camera-view-header">
+                  <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                    <TextBlock Grid.Column="0"
+                               Classes="camera-name"
+                               Text="{Binding SnapshotOverlayTitle}" />
+                    <Button Grid.Column="1"
+                            Classes="window-close-btn"
+                            Command="{Binding CloseSnapshotOverlayCommand}"
+                            Content="X" />
+                  </Grid>
+                </Border>
+
+                <Border Grid.Row="1" Classes="camera-info">
+                  <Image Source="{Binding SnapshotOverlayImageUrl}"
+                         Stretch="UniformToFill" />
+                </Border>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <Border Grid.Row="1"
+                  Classes="bottom-panel"
+                  IsVisible="{Binding IsRadioPanelOpen}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="panel-header-text" Text="◢ POLICE DISPATCH - MULTI-FEED" />
+              <TextBlock Classes="camera-meta"
+                         Text="Radio panel enabled. Multi-feed audio controls can be added here." />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="3"
+                    Width="8"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    ResizeDirection="Columns"
+                    ShowsPreview="False"
+                    Cursor="SizeWestEast"
+                    UseLayoutRounding="True" />
+
+      <Border Grid.Column="4" Classes="right-panel panel">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <Border Grid.Row="0" Classes="panel-header right-panel-header fullscreen-hide">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Grid.Column="0" Classes="panel-header-text" Text="◢ LIVE FEEDS" Margin="10,8" />
+              <TextBlock Grid.Column="1"
+                         VerticalAlignment="Center"
+                         Classes="camera-meta"
+                         Margin="0,0,8,0"
+                         Text="{Binding SelectedFeedCount, StringFormat={}{0}/6}" />
+              <Button Grid.Column="2"
+                      Classes="cmd-btn"
+                      Classes.active="{Binding IsFeedSelectorOpen}"
+                      Margin="0,0,4,0"
+                      Content="SELECT FEEDS"
+                      Command="{Binding ToggleFeedSelectorCommand}" />
+              <Button Grid.Column="3"
+                      Classes="cmd-btn"
+                      Margin="0,0,4,0"
+                      Content="CLEAR"
+                      Command="{Binding ClearSelectedFeedsCommand}" />
+            </Grid>
+          </Border>
+
+          <!-- Feed toggle list — compact checkboxes -->
+          <Border Grid.Row="1"
+                  Classes="camera-selector-panel"
+                  Classes.open="{Binding IsFeedSelectorOpen}">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <!-- State tabs -->
+              <ItemsControl Grid.Row="0"
+                            ItemsSource="{Binding StateTabs}"
+                            Margin="4,3,4,1"
+                            IsVisible="{Binding HasMultipleStates}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:StateTabViewModel">
+                    <Button Classes="state-tab"
+                            Classes.active="{Binding IsActive}"
+                            Content="{Binding State}"
+                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectStateTabCommand}"
+                            CommandParameter="{Binding State}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <ScrollViewer Grid.Row="1"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto"
+                            Margin="4,2,4,2">
+                <ItemsControl ItemsSource="{Binding LiveFeedCityGroups}">
+                  <ItemsControl.ItemTemplate>
+                    <StaticResource ResourceKey="FeedCityGroupTemplate" />
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <TextBlock Grid.Row="2"
+                         Margin="8,0,8,4"
+                         Classes="feed-warning"
+                         Text="{Binding FeedSelectionWarning}" />
+            </Grid>
+          </Border>
+
+          <!-- Embedded camera grid — tiles positioned by CameraGridManager -->
+          <Border Grid.Row="2" x:Name="RightPanelGridHost" Background="{StaticResource BrushBackgroundChrome}" ClipToBounds="True"
+                  RenderOptions.BitmapInterpolationMode="LowQuality" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

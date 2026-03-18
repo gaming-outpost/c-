@@ -1,0 +1,386 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:CoastalCommandCenter.ViewModels"
+             xmlns:models="using:CoastalCommandCenter.Models"
+             x:Class="CoastalCommandCenter.Views.CommandCenterView"
+             x:DataType="vm:CommandCenterViewModel">
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="CameraCardTemplate" x:DataType="models:CameraItem">
+      <Border Classes="camera-card" Classes.live-card="{Binding IsLive}">
+        <StackPanel Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="camera-name" Text="{Binding Name}" />
+            <Border Classes="live-badge" IsVisible="{Binding IsLive}">
+              <TextBlock Text="● LIVE" />
+            </Border>
+          </StackPanel>
+          <TextBlock Classes="camera-meta" Text="{Binding Location}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CameraGroupTemplate" x:DataType="vm:CameraGroupViewModel">
+      <StackPanel>
+        <Button Classes="cam-group-header"
+                Command="{Binding ToggleExpandedCommand}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="cam-group-label" Text="{Binding GroupKey}" />
+            <TextBlock Grid.Column="1" Classes="cam-group-chevron"
+                       Text="{Binding IsExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+          </Grid>
+        </Button>
+        <ListBox IsVisible="{Binding IsExpanded}"
+                 Classes="camera-list cam-group-list"
+                 ItemsSource="{Binding Cameras}"
+                 ItemTemplate="{StaticResource CameraCardTemplate}"
+                 SelectionChanged="CameraList_OnSelectionChanged" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FeedCityGroupTemplate" x:DataType="vm:LiveFeedCityGroupViewModel">
+      <StackPanel>
+        <Button Classes="cam-group-header"
+                Command="{Binding ToggleExpandedCommand}">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Classes="cam-group-label" Text="{Binding City}" />
+            <TextBlock Grid.Column="1" Classes="cam-group-chevron"
+                       Text="{Binding IsExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+          </Grid>
+        </Button>
+        <ItemsControl IsVisible="{Binding IsExpanded}"
+                      ItemsSource="{Binding Feeds}"
+                      ItemTemplate="{StaticResource FeedSelectorItemTemplate}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate x:Key="FeedSelectorItemTemplate" x:DataType="vm:LiveFeedSelectorItem">
+      <CheckBox Classes="feed-selector-option"
+                IsChecked="{Binding IsSelected}">
+        <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+          <TextBlock Grid.Column="0" Classes="feed-selector-name"
+                     Text="{Binding Feed.Name}" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Border Grid.Column="1" Classes="feed-selector-type-pill"
+                  Margin="6,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="feed-selector-type"
+                       Text="{Binding FeedTypeLabel}" VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+      </CheckBox>
+    </DataTemplate>
+
+    <DataTemplate x:Key="SavedViewTemplate" x:DataType="vm:SavedViewItem">
+      <Button Classes="cc-saved-view-btn"
+              Command="{Binding $parent[UserControl].((vm:CommandCenterViewModel)DataContext).FlyToSavedViewCommand}"
+              CommandParameter="{Binding}">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Grid.Column="0" Classes="cc-saved-view-marker" Text="▸" />
+          <TextBlock Grid.Column="1" Classes="cc-saved-view-name" Text="{Binding Name}" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN SHELL: Content area (zones 2-4) + bottom status bar
+       Top command bar stays in MainWindow above this UserControl.
+       ═══════════════════════════════════════════════════════════════════ -->
+  <Grid RowDefinitions="*,24">
+
+    <!-- ═══ ZONES 2-4: LEFT PANE + MAP + DOCKED FEEDS ═══ -->
+    <Grid Grid.Row="0" x:Name="ContentGrid"
+          ColumnDefinitions="280,8,*,0,0"
+          UseLayoutRounding="True">
+
+      <!-- ─── ZONE 2: LEFT CONTROL PANE (Google Earth Pro style) ─── -->
+      <Border Grid.Column="0" Classes="cc-left-pane panel">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="0" Margin="0,2,14,8">
+
+            <!-- ── Search Section ── -->
+            <Button Classes="cc-section-header"
+                    Command="{Binding ToggleSearchSectionCommand}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="cc-section-label" Text="SEARCH" />
+                <TextBlock Grid.Column="1" Classes="cam-group-chevron"
+                           Text="{Binding IsSearchSectionExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+              </Grid>
+            </Button>
+            <Border IsVisible="{Binding IsSearchSectionExpanded}" Padding="8,6">
+              <TextBox Classes="cc-search-input"
+                       Watermark="Filter cameras..."
+                       Text="{Binding SearchQuery}" />
+            </Border>
+
+            <!-- ── Saved Views Section ── -->
+            <Button Classes="cc-section-header"
+                    Command="{Binding ToggleSavedViewsSectionCommand}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="cc-section-label" Text="SAVED VIEWS" />
+                <TextBlock Grid.Column="1" Classes="cam-group-chevron"
+                           Text="{Binding IsSavedViewsSectionExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+              </Grid>
+            </Button>
+            <ItemsControl IsVisible="{Binding IsSavedViewsSectionExpanded}"
+                          ItemsSource="{Binding SavedViews}"
+                          ItemTemplate="{StaticResource SavedViewTemplate}"
+                          Margin="4,2" />
+
+            <!-- ── Layers Section ── -->
+            <Button Classes="cc-section-header"
+                    Command="{Binding ToggleLayersSectionCommand}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="cc-section-label" Text="LAYERS" />
+                <TextBlock Grid.Column="1" Classes="cam-group-chevron"
+                           Text="{Binding IsLayersSectionExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+              </Grid>
+            </Button>
+            <StackPanel IsVisible="{Binding IsLayersSectionExpanded}" Spacing="1" Margin="8,4">
+              <CheckBox Classes="cc-layer-check" IsChecked="{Binding LayerTrafficCameras}" Content="Traffic Cameras" />
+              <CheckBox Classes="cc-layer-check" IsChecked="{Binding LayerPublicLiveFeeds}" Content="Public Live Feeds" />
+              <CheckBox Classes="cc-layer-check" IsChecked="{Binding LayerBorderCrossings}" Content="Border Crossings" />
+              <CheckBox Classes="cc-layer-check" IsChecked="{Binding LayerRail}" Content="Rail" />
+              <CheckBox Classes="cc-layer-check" IsChecked="{Binding LayerWeather}" Content="Weather" />
+              <CheckBox Classes="cc-layer-check" IsChecked="{Binding LayerUtilities}" Content="Utilities" />
+            </StackPanel>
+
+            <!-- ── Cameras / Assets Section ── -->
+            <Button Classes="cc-section-header"
+                    Command="{Binding ToggleCamerasSectionCommand}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Classes="cc-section-label" Text="CAMERAS / ASSETS" />
+                <TextBlock Grid.Column="1" Classes="cam-group-chevron"
+                           Text="{Binding IsCamerasSectionExpanded, Converter={x:Static vm:BoolToChevronConverter.Instance}}" />
+              </Grid>
+            </Button>
+            <StackPanel IsVisible="{Binding IsCamerasSectionExpanded}">
+              <Border Padding="8,4,8,0">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Button Classes="cmd-btn"
+                          Content="{Binding Main.CycleButtonText}"
+                          Command="{Binding Main.ToggleCycleCommand}"
+                          Classes.active="{Binding Main.IsCycleActive}" />
+                </StackPanel>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Main.LeftPanelGroups}"
+                            ItemTemplate="{StaticResource CameraGroupTemplate}"
+                            Margin="4,0,4,0" Padding="0,4,0,8" />
+            </StackPanel>
+
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- Left splitter -->
+      <GridSplitter Grid.Column="1"
+                    Width="8"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    ResizeDirection="Columns" ShowsPreview="False"
+                    Cursor="SizeWestEast" UseLayoutRounding="True" />
+
+      <!-- ─── ZONE 3: CENTRAL MAP WORKSPACE ─── -->
+      <Grid Grid.Column="2" ClipToBounds="True">
+
+        <!-- Map browser host (map is reparented here from MainWindow) -->
+        <Grid x:Name="CommandCenterMapHost" />
+
+        <!-- Snapshot overlay -->
+        <Border Classes="camera-overlay"
+                IsVisible="{Binding Main.IsSnapshotOverlayVisible}">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Classes="camera-view-header">
+              <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                <TextBlock Grid.Column="0" Classes="camera-name"
+                           Text="{Binding Main.SnapshotOverlayTitle}" />
+                <Button Grid.Column="1" Classes="window-close-btn"
+                        Command="{Binding Main.CloseSnapshotOverlayCommand}" Content="X" />
+              </Grid>
+            </Border>
+            <Border Grid.Row="1" Classes="camera-info">
+              <Image Source="{Binding Main.SnapshotOverlayImageUrl}" Stretch="UniformToFill" />
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- Floating Geo Toolbar (right edge of map) -->
+        <Border Classes="cc-geo-toolbar"
+                HorizontalAlignment="Right" VerticalAlignment="Center"
+                Margin="0,0,12,0">
+          <StackPanel Spacing="2">
+            <Button Classes="cc-geo-btn" Content="+" ToolTip.Tip="Zoom In" Click="ZoomIn_Click" />
+            <Button Classes="cc-geo-btn" Content="-" ToolTip.Tip="Zoom Out" Click="ZoomOut_Click" />
+            <Border Height="1" Background="{StaticResource BrushBorderMedium}" Margin="4,2" />
+            <Button Classes="cc-geo-btn" Content="O" ToolTip.Tip="Reset View" Click="ResetView_Click" />
+            <Button Classes="cc-geo-btn" Content="#" ToolTip.Tip="Inspect" />
+            <Border Height="1" Background="{StaticResource BrushBorderMedium}" Margin="4,2" />
+            <Button Classes="cc-geo-btn" Content="=" ToolTip.Tip="Layers" />
+          </StackPanel>
+        </Border>
+
+        <!-- ─── ZONE 4a: FLOATING LIVE FEEDS PANEL ─── -->
+        <Border Classes="cc-feeds-floating"
+                IsVisible="{Binding IsLiveFeedsFloating}"
+                HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                Width="380" Margin="0,8,56,8">
+          <Grid RowDefinitions="Auto,Auto,*">
+            <!-- Header -->
+            <Border Grid.Row="0" Classes="cc-feeds-header">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                <TextBlock Grid.Column="0" Classes="panel-header-text"
+                           Text="◢ LIVE FEEDS" Margin="10,8" />
+                <Button Grid.Column="1" Classes="cmd-btn" Content="DOCK"
+                        Margin="0,0,4,0"
+                        Command="{Binding DockLiveFeedsCommand}" />
+                <Button Grid.Column="2" Classes="cmd-btn" Content="POPOUT"
+                        Margin="0,0,4,0" />
+                <Button Grid.Column="3" Classes="window-close-btn" Content="X"
+                        Margin="0,0,4,0"
+                        Command="{Binding CloseLiveFeedsCommand}" />
+              </Grid>
+            </Border>
+
+            <!-- State tabs + feed selector -->
+            <Border Grid.Row="1" Classes="camera-selector-panel"
+                    Classes.open="{Binding IsLiveFeedsPanelVisible}">
+              <Grid RowDefinitions="Auto,*">
+                <ItemsControl Grid.Row="0"
+                              ItemsSource="{Binding Main.StateTabs}"
+                              Margin="4,3,4,1"
+                              IsVisible="{Binding Main.HasMultipleStates}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="2" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:StateTabViewModel">
+                      <Button Classes="state-tab"
+                              Classes.active="{Binding IsActive}"
+                              Content="{Binding State}"
+                              Command="{Binding $parent[UserControl].((vm:CommandCenterViewModel)DataContext).Main.SelectStateTabCommand}"
+                              CommandParameter="{Binding State}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              Margin="4,2">
+                  <ItemsControl ItemsSource="{Binding Main.LiveFeedCityGroups}">
+                    <ItemsControl.ItemTemplate>
+                      <StaticResource ResourceKey="FeedCityGroupTemplate" />
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Grid>
+            </Border>
+
+            <!-- Feed tiles grid -->
+            <Border Grid.Row="2" x:Name="FloatingFeedGridHost"
+                    Background="{StaticResource BrushBackgroundChrome}" ClipToBounds="True"
+                    RenderOptions.BitmapInterpolationMode="LowQuality" />
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- Right splitter (visible when docked) -->
+      <GridSplitter Grid.Column="3" x:Name="DockedSplitter"
+                    Width="8" IsVisible="False"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    ResizeDirection="Columns" ShowsPreview="False"
+                    Cursor="SizeWestEast" UseLayoutRounding="True" />
+
+      <!-- ─── ZONE 4b: DOCKED LIVE FEEDS PANEL ─── -->
+      <Border Grid.Column="4" x:Name="DockedFeedPanel" IsVisible="False"
+              Classes="panel">
+        <Grid RowDefinitions="Auto,Auto,*">
+          <!-- Header -->
+          <Border Grid.Row="0" Classes="cc-feeds-header">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Grid.Column="0" Classes="panel-header-text"
+                         Text="◢ LIVE FEEDS" Margin="10,8" />
+              <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="camera-meta"
+                         Margin="0,0,8,0"
+                         Text="{Binding Main.SelectedFeedCount, StringFormat={}{0}/6}" />
+              <Button Grid.Column="2" Classes="cmd-btn" Content="FLOAT"
+                      Margin="0,0,4,0"
+                      Command="{Binding FloatLiveFeedsCommand}" />
+              <Button Grid.Column="3" Classes="window-close-btn" Content="X"
+                      Margin="0,0,4,0"
+                      Command="{Binding CloseLiveFeedsCommand}" />
+            </Grid>
+          </Border>
+
+          <!-- State tabs + feed selector -->
+          <Border Grid.Row="1" Classes="camera-selector-panel"
+                  Classes.open="{Binding IsLiveFeedsDocked}">
+            <Grid RowDefinitions="Auto,*">
+              <ItemsControl Grid.Row="0"
+                            ItemsSource="{Binding Main.StateTabs}"
+                            Margin="4,3,4,1"
+                            IsVisible="{Binding Main.HasMultipleStates}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:StateTabViewModel">
+                    <Button Classes="state-tab"
+                            Classes.active="{Binding IsActive}"
+                            Content="{Binding State}"
+                            Command="{Binding $parent[UserControl].((vm:CommandCenterViewModel)DataContext).Main.SelectStateTabCommand}"
+                            CommandParameter="{Binding State}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ScrollViewer Grid.Row="1"
+                            HorizontalScrollBarVisibility="Disabled"
+                            VerticalScrollBarVisibility="Auto"
+                            Margin="4,2">
+                <ItemsControl ItemsSource="{Binding Main.LiveFeedCityGroups}">
+                  <ItemsControl.ItemTemplate>
+                    <StaticResource ResourceKey="FeedCityGroupTemplate" />
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+
+          <!-- Feed tiles grid -->
+          <Border Grid.Row="2" x:Name="DockedFeedGridHost"
+                  Background="{StaticResource BrushBackgroundChrome}" ClipToBounds="True"
+                  RenderOptions.BitmapInterpolationMode="LowQuality" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         ZONE 5: BOTTOM STATUS BAR
+         ═══════════════════════════════════════════════════════════════════ -->
+    <Border Grid.Row="1" Classes="cc-status-bar">
+      <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center" Margin="12,0">
+        <TextBlock Classes="cc-status-label" Text="Lat: " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusLat}" />
+        <TextBlock Classes="cc-status-sep" Text=" | " />
+        <TextBlock Classes="cc-status-label" Text="Lon: " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusLon}" />
+        <TextBlock Classes="cc-status-sep" Text=" | " />
+        <TextBlock Classes="cc-status-label" Text="Zoom: " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusZoom}" />
+        <TextBlock Classes="cc-status-sep" Text=" | " />
+        <TextBlock Classes="cc-status-label" Text="Heading: " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusHeading}" />
+        <TextBlock Classes="cc-status-sep" Text="° | " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusCameraId}" />
+        <TextBlock Classes="cc-status-sep" Text=" | " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusFeedType}" />
+        <TextBlock Classes="cc-status-sep" Text=" | " />
+        <TextBlock Classes="cc-status-label" Text="HLS " />
+        <TextBlock Classes="cc-status-val" Text="{Binding StatusHlsConnection}" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RootNamespace>CoastalCommandCenter</RootNamespace>
+    <!-- Keep package vulnerability audit enabled in CI, but avoid NU1900 noise in offline local builds. -->
+    <NuGetAudit Condition="'$(CI)' != 'true'">false</NuGetAudit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Avalonia UI Framework -->
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+
+    <!-- CefGlue (Chromium Embedded Framework for Leaflet.js map) -->
+    <PackageReference Include="CefGlue.Avalonia" Version="120.6099.211" />
+    <PackageReference Include="CefGlue.Common" Version="120.6099.211" />
+    <PackageReference Include="cef.redist.linux64" Version="120.1.8" />
+
+    <!-- VLC video playback (uses system VLC on Linux) -->
+    <PackageReference Include="LibVLCSharp" Version="3.9.3" />
+    <PackageReference Include="LibVLCSharp.Avalonia" Version="3.9.3" />
+
+    <!-- MVVM -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+
+    <!-- Diagnostics (optional, useful during dev) -->
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.2.3" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="src/Assets/**/*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Assets/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Content>
+    <Content Include="Data/**/*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="src/Assets/Fonts/**/*">
+      <Link>Assets/Fonts/%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </AvaloniaResource>
+  </ItemGroup>
+
+  <!-- Copy CEF binaries from cef.redist.linux64 NuGet package to output/cef -->
+  <Target Name="CopyCefBinaries" AfterTargets="Build">
+    <Copy SourceFiles="@(CefRedistLinux64)"
+          DestinationFiles="@(CefRedistLinux64->'$(OutputPath)cef/%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

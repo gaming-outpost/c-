@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="CoastalCommandCenter.Views.CameraGridWindow"
+        Title="Camera Grid"
+        Width="560" Height="450"
+        MinWidth="560" MinHeight="450"
+        CanResize="True"
+        SystemDecorations="None"
+        Background="#0A0A0A"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True">
+
+  <Grid RowDefinitions="30,*">
+
+    <!-- Drag handle / title bar -->
+    <Border Grid.Row="0"
+            Background="#161B22"
+            Cursor="SizeAll"
+            PointerPressed="TitleBar_OnPointerPressed"
+            PointerMoved="TitleBar_OnPointerMoved"
+            PointerReleased="TitleBar_OnPointerReleased">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Grid.Column="0"
+                   x:Name="GridTitleText"
+                   VerticalAlignment="Center"
+                   Margin="8,0"
+                   FontSize="11"
+                   Foreground="#81A1C1"
+                   FontWeight="Bold"
+                   Text="◢ CAMERA GRID" />
+        <Button Grid.Column="1"
+                x:Name="FullscreenButton"
+                Content="⛶"
+                FontSize="13"
+                Width="30" Height="30"
+                Background="Transparent"
+                Foreground="#81A1C1"
+                BorderThickness="0"
+                VerticalAlignment="Center"
+                ToolTip.Tip="Toggle fullscreen (F11)"
+                Click="FullscreenButton_OnClick" />
+        <Button Grid.Column="2"
+                Content="✕"
+                FontSize="12"
+                Width="30" Height="30"
+                Background="Transparent"
+                Foreground="#BF616A"
+                BorderThickness="0"
+                VerticalAlignment="Center"
+                ToolTip.Tip="Close grid"
+                Click="CloseButton_OnClick" />
+      </Grid>
+    </Border>
+
+    <!-- Camera canvas — tiles are positioned absolutely by CameraGridManager.
+         HorizontalAlignment/VerticalAlignment=Stretch lets it fill the row. -->
+    <Canvas Grid.Row="1"
+            x:Name="CameraCanvas"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            Background="#0A0A0A"
+            RenderOptions.BitmapInterpolationMode="LowQuality" />
+
+
+  </Grid>
+</Window>

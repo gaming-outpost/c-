@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/user1/Projects/cbuild/local-main/CoastalCommandCenter/CoastalCommandCenter.csproj": {}
+  },
+  "projects": {
+    "/home/user1/Projects/cbuild/local-main/CoastalCommandCenter/CoastalCommandCenter.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/user1/Projects/cbuild/local-main/CoastalCommandCenter/CoastalCommandCenter.csproj",
+        "projectName": "CoastalCommandCenter",
+        "projectPath": "/home/user1/Projects/cbuild/local-main/CoastalCommandCenter/CoastalCommandCenter.csproj",
+        "packagesPath": "/home/user1/.nuget/packages/",
+        "outputPath": "/home/user1/Projects/cbuild/local-main/CoastalCommandCenter/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/user1/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "false",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.100"
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Avalonia": {
+              "target": "Package",
+              "version": "[11.2.3, )"
+            },
+            "Avalonia.Desktop": {
+              "target": "Package",
+              "version": "[11.2.3, )"
+            },
+            "Avalonia.Diagnostics": {
+              "target": "Package",
+              "version": "[11.2.3, )"
+            },
+            "Avalonia.Fonts.Inter": {
+              "target": "Package",
+              "version": "[11.2.3, )"
+            },
+            "Avalonia.Themes.Fluent": {
+              "target": "Package",
+              "version": "[11.2.3, )"
+            },
+            "CefGlue.Avalonia": {
+              "target": "Package",
+              "version": "[120.6099.211, )"
+            },
+            "CefGlue.Common": {
+              "target": "Package",
+              "version": "[120.6099.211, )"
+            },
+            "CommunityToolkit.Mvvm": {
+              "target": "Package",
+              "version": "[8.4.0, )"
+            },
+            "LibVLCSharp": {
+              "target": "Package",
+              "version": "[3.9.3, )"
+            },
+            "LibVLCSharp.Avalonia": {
+              "target": "Package",
+              "version": "[3.9.3, )"
+            },
+            "cef.redist.linux64": {
+              "target": "Package",
+              "version": "[120.1.8, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[8.0.24, 8.0.24]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.linux-x64",
+              "version": "[8.0.24, 8.0.24]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[8.0.24, 8.0.24]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.103/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
